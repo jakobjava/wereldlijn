@@ -6,7 +6,8 @@ on a map. For Android and Linux, in Flutter, with the tracker in Kotlin.
 It follows [grondwet](https://github.com/jakobjava/grondwet), the constitution of
 all its maker's apps. Before any work on how it looks or behaves, read `DESIGN.md`,
 `DESKTOP.md` and `ANDROID.md` there; before any other work, `BUILDING.md`. Where it
-does otherwise, an ADR says why: [6](docs/adr/0006-no-mcp-server.md).
+does otherwise, an ADR says why: [6](docs/adr/0006-no-mcp-server.md),
+[7](docs/adr/0007-nothing-stops-it-by-mistake.md).
 
 - [docs/architecture.md](docs/architecture.md) says what each part is for and what
   may depend on what, [docs/file-format.md](docs/file-format.md) what is in the

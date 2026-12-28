@@ -58,6 +58,7 @@ class MainActivity : FlutterActivity() {
     override fun onStart() {
         super.onStart()
         seen = true
+        TrackerService.ensure(this)
         watch()
     }
 

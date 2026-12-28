@@ -437,10 +437,6 @@ class TrackerService : Service() {
         val open = PendingIntent.getActivity(
             this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE,
         )
-        val stop = PendingIntent.getBroadcast(
-            this, 1, Intent(this, WakeReceiver::class.java).setAction(STOP),
-            PendingIntent.FLAG_IMMUTABLE,
-        )
         return Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_line)
             .setColor(getColor(R.color.blue))
@@ -453,10 +449,10 @@ class TrackerService : Service() {
                     State.STILL -> "Still · the satellites are off"
                 },
             )
+            // Nothing here stops it: that is easily done by mistake (ADR 7).
             .setContentIntent(open)
             .setOngoing(true)
             .setShowWhen(false)
-            .addAction(Notification.Action.Builder(null, "Stop", stop).build())
             .build()
     }
 
@@ -465,7 +461,6 @@ class TrackerService : Service() {
         private const val NOTIFICATION = 1
         private const val SAVE_EVERY = 10 * 60_000L
         private const val HIDDEN = "02:00:00:00:00:00"
-        const val STOP = "stop"
 
         /** The service, while there is one. */
         @Volatile
@@ -493,13 +488,25 @@ class TrackerService : Service() {
 
         fun start(context: Context) {
             settings(context).edit().putBoolean("recording", true).apply()
-            if (mayLocate(context)) {
+            ensure(context)
+        }
+
+        /** Begins it if the user wants to be tracked, and it isn't running. */
+        fun ensure(context: Context) {
+            if (!recording(context)) return
+            Watchman.post(context)
+            if (running != null || !mayLocate(context)) return
+            try {
                 context.startForegroundService(Intent(context, TrackerService::class.java))
+            } catch (error: IllegalStateException) {
+                // Not from out of sight if Android may still save battery on it.
+                Log.w("wereldlijn", "The tracker may not begin now", error)
             }
         }
 
         fun stop(context: Context) {
             settings(context).edit().putBoolean("recording", false).apply()
+            Watchman.dismiss(context)
             context.stopService(Intent(context, TrackerService::class.java))
         }
 

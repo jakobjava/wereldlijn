@@ -40,7 +40,7 @@ class TrackerPane extends StatelessWidget {
         : !status.notify
         ? (
             'notify',
-            'While it records, a notification says so and can stop it',
+            'While it records, a notification says so',
             'Allow the notification …',
           )
         : !status.unhindered

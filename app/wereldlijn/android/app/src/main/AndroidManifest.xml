@@ -52,6 +52,10 @@
             android:name=".tracker.TrackerService"
             android:exported="false"
             android:foregroundServiceType="location"/>
+        <service
+            android:name=".tracker.Watchman"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE"/>
         <receiver
             android:name=".tracker.WakeReceiver"
             android:exported="false"/>
