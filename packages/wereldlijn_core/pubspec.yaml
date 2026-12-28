@@ -1,0 +1,16 @@
+name: wereldlijn_core
+description: What decides in wereldlijn, the line and what it tells. No I/O, no toolkit.
+publish_to: none
+version: 0.1.0
+
+resolution: workspace
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  # Says of a class that it never changes, for the analysis.
+  meta: ^1.17.0
+
+dev_dependencies:
+  test: ^1.26.0

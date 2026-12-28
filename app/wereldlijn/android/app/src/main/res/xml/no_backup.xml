@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Where someone has been goes to nobody's cloud (grondwet B9); to a new phone
+     of theirs it may. -->
+<data-extraction-rules>
+    <cloud-backup><exclude domain="root" path="."/></cloud-backup>
+    <device-transfer/>
+</data-extraction-rules>

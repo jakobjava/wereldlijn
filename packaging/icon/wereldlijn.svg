@@ -1,0 +1,13 @@
+<!-- The line: one's way through the world, and where one is now. The phone's
+     icon, in res/drawable/ic_foreground.xml, is the same. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="24 24 60 60">
+  <defs><linearGradient id="g" x2="0" y2="1">
+    <stop stop-color="#3d3d40"/><stop offset="1" stop-color="#2a2a2c"/>
+  </linearGradient></defs>
+  <rect x="26" y="26" width="56" height="56" rx="13" fill="url(#g)"/>
+  <path d="M38 74 C38 58 58 66 56 53 S70 48 69 37" fill="none" stroke="#5e94ff"
+    stroke-width="12" stroke-linecap="round" opacity=".22"/>
+  <path d="M38 74 C38 58 58 66 56 53 S70 48 69 37" fill="none" stroke="#5e94ff"
+    stroke-width="5.5" stroke-linecap="round"/>
+  <circle cx="69" cy="37" r="5.5" fill="#fff"/>
+</svg>

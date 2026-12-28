@@ -1,0 +1,10 @@
+# pubspec.lock is kept: releases are built from it (grondwet B5).
+.dart_tool/
+build/
+coverage/
+.flutter-plugins-dependencies
+.idea/
+*.iml
+key.properties
+*.jks
+*.p12

@@ -1,0 +1,165 @@
+name: Release
+
+# A version tag, v0.1.0 say, makes a release of that version: the app for Linux,
+# packaged for Arch Linux, and for Android. The tag must be the version
+# app/wereldlijn/pubspec.yaml gives.
+on:
+  push:
+    tags: ['v*']
+
+# Only the job that publishes the release may write to the repository; the
+# builds, which run others' build scripts, may only read it.
+permissions:
+  contents: read
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - id: version
+        run: |
+          version=$(sed -n 's/^version: *\([^+]*\).*/\1/p' app/wereldlijn/pubspec.yaml)
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::The tag $GITHUB_REF_NAME is not the app's version, $version."
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  # Everything CI checks: a tag on a commit that fails it isn't released.
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: stable
+          flutter-version: 3.50.3
+          cache: true
+      - run: flutter pub get
+      # The tracker's tests run in the Android project, whose Gradle wrapper
+      # Flutter puts there as it builds.
+      - working-directory: app/wereldlijn
+        run: flutter build apk --config-only
+      - run: dart tool/check.dart
+
+  linux:
+    needs: version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: stable
+          flutter-version: 3.50.3
+          cache: true
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev
+      - run: flutter pub get
+      - working-directory: app/wereldlijn
+        run: flutter build linux --release
+      - name: Package
+        run: |
+          mkdir stage
+          cp -a app/wereldlijn/build/linux/x64/release/bundle stage/wereldlijn
+          cp LICENSE-MIT LICENSE-APACHE stage/wereldlijn/
+          tar -C stage -czf wereldlijn-${{ needs.version.outputs.version }}-linux-x64.tar.gz wereldlijn
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: linux
+          path: wereldlijn-*-linux-x64.tar.gz
+
+  # The Linux build, packaged by makepkg for pacman.
+  arch:
+    needs: [version, linux]
+    runs-on: ubuntu-latest
+    container: archlinux:base-devel
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: linux
+          path: arch-build
+      - name: Package
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          cp packaging/arch/PKGBUILD packaging/linux/*.desktop packaging/icon/wereldlijn.png arch-build/
+          sed -i "s/^pkgver=.*/pkgver=$VERSION/" arch-build/PKGBUILD
+          useradd -m builder
+          chown -R builder arch-build
+          cd arch-build
+          # The sums of what was just built, in place of the PKGBUILD's.
+          su builder -c 'makepkg -g' >> PKGBUILD
+          su builder -c 'makepkg --nodeps'
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: arch
+          path: arch-build/*.pkg.tar.zst
+
+  # Signed with a key of the app's own, in the repository's secrets: Android puts
+  # a new version over an old one only if both are signed with the same key.
+  android:
+    needs: version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: stable
+          flutter-version: 3.50.3
+          cache: true
+      - run: flutter pub get
+      - name: Key
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+          PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE" ]; then
+            echo "::error::There is no key in the secret ANDROID_KEYSTORE."
+            exit 1
+          fi
+          base64 -d <<< "$KEYSTORE" > "$RUNNER_TEMP/release.p12"
+          {
+            echo "storeFile=$RUNNER_TEMP/release.p12"
+            echo "storePassword=$PASSWORD"
+            echo "keyAlias=wereldlijn"
+            echo "keyPassword=$PASSWORD"
+          } > app/wereldlijn/android/key.properties
+      - working-directory: app/wereldlijn
+        run: flutter build apk --release --target-platform android-arm64
+      - name: Package
+        run: |
+          cp app/wereldlijn/build/app/outputs/flutter-apk/app-release.apk \
+            wereldlijn-${{ needs.version.outputs.version }}-android-arm64.apk
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: android
+          path: wereldlijn-*-android-arm64.apk
+
+  release:
+    needs: [version, check, linux, arch, android]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          path: dist
+          merge-multiple: true
+      # To see that a download came whole: sha256sum -c SHA256SUMS.
+      - name: Checksums
+        working-directory: dist
+        run: sha256sum -- * > SHA256SUMS
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/* \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "wereldlijn $VERSION" \
+            --generate-notes

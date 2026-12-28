@@ -1,0 +1,15 @@
+name: wereldlijn_store
+description: Reads the line from its folder, and the map from the network and the disk.
+publish_to: none
+version: 0.1.0
+
+resolution: workspace
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  wereldlijn_core: ^0.1.0
+
+dev_dependencies:
+  test: ^1.26.0

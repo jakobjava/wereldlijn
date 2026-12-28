@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=wereldlijn
+GenericName=Your path through life
+Comment=See where you have been, on a map and in time
+Exec=wereldlijn
+Icon=io.github.jakobjava.wereldlijn
+Terminal=false
+Categories=Utility;Maps;
+Keywords=map;track;gpx;location;places;
+StartupWMClass=io.github.jakobjava.wereldlijn

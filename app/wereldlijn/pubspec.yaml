@@ -1,0 +1,32 @@
+name: wereldlijn
+description: One's exact path through life, on a map.
+publish_to: none
+version: 0.1.0+1
+
+resolution: workspace
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  wereldlijn_core: ^0.1.0
+  wereldlijn_draw: ^0.1.0
+  wereldlijn_store: ^0.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  fonts:
+    - family: Source Sans 3
+      fonts:
+        - asset: fonts/SourceSans3-Regular.otf
+        - asset: fonts/SourceSans3-Semibold.otf
+          weight: 600
+        - asset: fonts/SourceSans3-Bold.otf
+          weight: 700
+  assets:
+    - fonts/Source-OFL.txt

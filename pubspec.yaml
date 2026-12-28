@@ -1,0 +1,16 @@
+name: wereldlijn_workspace
+description: The packages wereldlijn is made of.
+publish_to: none
+
+environment:
+  sdk: ^3.14.0
+
+workspace:
+  - app/wereldlijn
+  - packages/wereldlijn_core
+  - packages/wereldlijn_store
+  - packages/wereldlijn_draw
+
+dev_dependencies:
+  # The rules the code is held to (analysis_options.yaml).
+  flutter_lints: ^6.0.0

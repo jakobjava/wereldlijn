@@ -1,0 +1,35 @@
+# wereldlijn for Arch Linux, packaged from the Linux build the release workflow
+# makes (.github/workflows/release.yml), which also sets the version and the
+# sums. Built by hand, the build and the files it names are put beside this file
+# first:
+#
+#   wereldlijn-$pkgver-linux-x64.tar.gz       the bundle, in a folder wereldlijn,
+#                                             its licences beside the app
+#   io.github.jakobjava.wereldlijn.desktop    from packaging/linux
+#   wereldlijn.png                            from packaging/icon
+pkgname=wereldlijn
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='Your path through life, on a map and in time'
+arch=('x86_64')
+url='https://github.com/jakobjava/wereldlijn'
+license=('MIT OR Apache-2.0')
+depends=('gtk3' 'libepoxy' 'fontconfig' 'glib2' 'gcc-libs' 'glibc')
+# Flutter's engine and the app are built stripped already.
+options=('!strip' '!debug')
+source=("wereldlijn-$pkgver-linux-x64.tar.gz"
+        'io.github.jakobjava.wereldlijn.desktop'
+        'wereldlijn.png')
+sha256sums=('SKIP' 'SKIP' 'SKIP')
+
+package() {
+  install -d "$pkgdir/opt/wereldlijn" "$pkgdir/usr/bin"
+  cp -a wereldlijn/. "$pkgdir/opt/wereldlijn/"
+  ln -s /opt/wereldlijn/wereldlijn "$pkgdir/usr/bin/wereldlijn"
+  install -Dm644 io.github.jakobjava.wereldlijn.desktop \
+    "$pkgdir/usr/share/applications/io.github.jakobjava.wereldlijn.desktop"
+  install -Dm644 wereldlijn.png \
+    "$pkgdir/usr/share/icons/hicolor/512x512/apps/io.github.jakobjava.wereldlijn.png"
+  install -Dm644 -t "$pkgdir/usr/share/licenses/$pkgname" \
+    wereldlijn/LICENSE-MIT wereldlijn/LICENSE-APACHE
+}

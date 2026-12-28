@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Grondwet's, for what is drawn before the app is there: see
+     packages/wereldlijn_draw/lib/src/palette.dart. -->
+<resources>
+    <color name="side">#2a2a2c</color>
+    <color name="blue">#5e94ff</color>
+</resources>
