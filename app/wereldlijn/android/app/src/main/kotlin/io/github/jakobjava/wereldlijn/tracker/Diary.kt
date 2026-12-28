@@ -106,6 +106,9 @@ class Diary(context: Context) {
             it.fd.sync()
         }
         if (!beside.renameTo(file)) throw IOException("${file.name} can't be put in its place")
+        // In the shared folders Android goes on giving the time of the file that was
+        // there before. What syncs the folder would take the new one for the old.
+        file.setLastModified(System.currentTimeMillis())
     }
 
     /**
